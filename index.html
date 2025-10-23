@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📈 Investment Gain Calculator</title>
+    <style>
+        :root {
+            --primary-accent: #ff4015;
+            --secondary-accent: #ff8648;
+            --background: #131313;
+            --text-primary: #FFFFFF;
+            --text-secondary: #E0E0E0;
+            --input-bg: #2a2a2a;
+            --input-border: #404040;
+            --input-focus: var(--primary-accent);
+            --card-bg: #1e1e1e;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem 0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .calculator-card:hover {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            transition: var(--transition);
+            min-height: 48px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(255, 64, 21, 0.2);
+            transform: translateY(-2px);
+        }
+
+        input[type="number"]:hover {
+            border-color: var(--secondary-accent);
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .currency-input {
+            padding-left: 2.5rem;
+        }
+
+        .results-section {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(255, 64, 21, 0.1), rgba(255, 134, 72, 0.1));
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 64, 21, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .results-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .result-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .result-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .positive {
+            color: #4CAF50;
+        }
+
+        .negative {
+            color: #f44336;
+        }
+
+        .percentage {
+            font-size: 1.1rem;
+            margin-left: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 0;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .calculator-card {
+                padding: 1.5rem;
+                margin: 0 0.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            input[type="number"] {
+                padding: 0.875rem 1rem;
+                font-size: 1rem;
+            }
+
+            .currency-input {
+                padding-left: 2.25rem;
+            }
+
+            .currency-symbol {
+                left: 0.875rem;
+                font-size: 1rem;
+            }
+
+            .results-section {
+                padding: 1.5rem;
+                margin: 0 0.5rem;
+                margin-top: 2rem;
+            }
+
+            .result-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .result-value {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0.5rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .calculator-card {
+                padding: 1.25rem;
+                margin: 0;
+            }
+
+            .results-section {
+                margin: 0;
+                margin-top: 1.5rem;
+            }
+        }
+
+        /* Animation keyframes */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Focus accessibility */
+        input[type="number"]:focus-visible {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --input-border: #666666;
+                --text-secondary: #CCCCCC;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Investment Calculator</h1>
+            <p class="subtitle">Calculate your hypothetical investment gains</p>
+        </header>
+
+        <main>
+            <div class="calculator-card animate-in">
+                <form id="calculator-form">
+                    <div class="input-group">
+                        <label for="originalPrice">Original Asset Price</label>
+                        <div class="input-container">
+                            <span class="currency-symbol">$</span>
+                            <input 
+                                type="number" 
+                                id="originalPrice" 
+                                class="currency-input"
+                                placeholder="0.00" 
+                                step="0.01" 
+                                min="0"
+                                required
+                                aria-describedby="originalPrice-error"
+                            >
+                            <div class="error-message" id="originalPrice-error">Please enter a valid price</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="investmentSize">Investment Amount</label>
+                        <div class="input-container">
+                            <span class="currency-symbol">$</span>
+                            <input 
+                                type="number" 
+                                id="investmentSize" 
+                                class="currency-input"
+                                placeholder="0.00" 
+                                step="0.01" 
+                                min="0"
+                                required
+                                aria-describedby="investmentSize-error"
+                            >
+                            <div class="error-message" id="investmentSize-error">Please enter a valid investment amount</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="currentPrice">Current Asset Price</label>
+                        <div class="input-container">
+                            <span class="currency-symbol">$</span>
+                            <input 
+                                type="number" 
+                                id="currentPrice" 
+                                class="currency-input"
+                                placeholder="0.00" 
+                                step="0.01" 
+                                min="0"
+                                required
+                                aria-describedby="currentPrice-error"
+                            >
+                            <div class="error-message" id="currentPrice-error">Please enter a valid current price</div>
+                        </div>
+                    </div>
+                </form>
+
+                <section class="results-section" id="results">
+                    <div class="result-item">
+                        <span class="result-label">Shares/Units Owned</span>
+                        <span class="result-value" id="shares">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Current Value</span>
+                        <span class="result-value" id="currentValue">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Total Gain/Loss</span>
+                        <span class="result-value" id="totalGain">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Percentage Change</span>
+                        <span class="result-value" id="percentageChange">0.00%</span>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Get all input elements
+        const originalPriceInput = document.getElementById('originalPrice');
+        const investmentSizeInput = document.getElementById('investmentSize');
+        const currentPriceInput = document.getElementById('currentPrice');
+        const resultsSection = document.getElementById('results');
+
+        // Get all result elements
+        const sharesElement = document.getElementById('shares');
+        const currentValueElement = document.getElementById('currentValue');
+        const totalGainElement = document.getElementById('totalGain');
+        const percentageChangeElement = document.getElementById('percentageChange');
+
+        // Format number as currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Format number with commas
+        function formatNumber(number) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 4,
+                maximumFractionDigits: 4
+            }).format(number);
+        }
+
+        // Format percentage
+        function formatPercentage(percentage) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'percent',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(percentage / 100);
+        }
+
+        // Validate input
+        function validateInput(input, errorElement) {
+            const value = parseFloat(input.value);
+            const isValid = !isNaN(value) && value >= 0;
+            
+            if (!isValid && input.value !== '') {
+                errorElement.style.display = 'block';
+                input.style.borderColor = '#f44336';
+            } else {
+                errorElement.style.display = 'none';
+                input.style.borderColor = '';
+            }
+            
+            return isValid;
+        }
+
+        // Calculate investment results
+        function calculateResults() {
+            const originalPrice = parseFloat(originalPriceInput.value);
+            const investmentSize = parseFloat(investmentSizeInput.value);
+            const currentPrice = parseFloat(currentPriceInput.value);
+
+            // Validate all inputs
+            const originalPriceValid = validateInput(originalPriceInput, document.getElementById('originalPrice-error'));
+            const investmentSizeValid = validateInput(investmentSizeInput, document.getElementById('investmentSize-error'));
+            const currentPriceValid = validateInput(currentPriceInput, document.getElementById('currentPrice-error'));
+
+            // Check if all inputs are valid and not empty
+            if (!originalPriceValid || !investmentSizeValid || !currentPriceValid || 
+                originalPriceInput.value === '' || investmentSizeInput.value === '' || currentPriceInput.value === '') {
+                resultsSection.classList.remove('show');
+                return;
+            }
+
+            // Prevent division by zero
+            if (originalPrice === 0) {
+                document.getElementById('originalPrice-error').textContent = 'Original price cannot be zero';
+                document.getElementById('originalPrice-error').style.display = 'block';
+                originalPriceInput.style.borderColor = '#f44336';
+                resultsSection.classList.remove('show');
+                return;
+            }
+
+            // Calculate values
+            const shares = investmentSize / originalPrice;
+            const currentValue = shares * currentPrice;
+            const totalGain = currentValue - investmentSize;
+            const percentageChange = ((currentPrice - originalPrice) / originalPrice) * 100;
+
+            // Update display
+            sharesElement.textContent = formatNumber(shares);
+            currentValueElement.textContent = formatCurrency(currentValue);
+            totalGainElement.textContent = formatCurrency(totalGain);
+            percentageChangeElement.textContent = formatPercentage(percentageChange);
+
+            // Apply color coding
+            if (totalGain > 0) {
+                totalGainElement.className = 'result-value positive';
+                percentageChangeElement.className = 'result-value positive';
+            } else if (totalGain < 0) {
+                totalGainElement.className = 'result-value negative';
+                percentageChangeElement.className = 'result-value negative';
+            } else {
+                totalGainElement.className = 'result-value';
+                percentageChangeElement.className = 'result-value';
+            }
+
+            // Show results with animation
+            resultsSection.classList.add('show');
+        }
+
+        // Add event listeners for real-time calculation
+        originalPriceInput.addEventListener('input', calculateResults);
+        investmentSizeInput.addEventListener('input', calculateResults);
+        currentPriceInput.addEventListener('input', calculateResults);
+
+        // Add smooth focus animations
+        const inputs = [originalPriceInput, investmentSizeInput, currentPriceInput];
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Initialize calculation on page load
+        calculateResults();
+
+        // Add keyboard navigation support
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const focusedElement = document.activeElement;
+                if (focusedElement.tagName === 'INPUT') {
+                    const inputs = Array.from(document.querySelectorAll('input[type="number"]'));
+                    const currentIndex = inputs.indexOf(focusedElement);
+                    const nextIndex = (currentIndex + 1) % inputs.length;
+                    inputs[nextIndex].focus();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
